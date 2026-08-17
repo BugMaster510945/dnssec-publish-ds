@@ -6,12 +6,16 @@ on:
     types: [completed]
   workflow_dispatch:
 
+# Permission minimale par defaut : seul le job publish-release-assets
+# (qui cree/attache les assets a la release) a besoin de contents: write.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-go:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    permissions:
+      contents: read
     strategy:
       matrix:
         include:
@@ -30,6 +34,7 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
 
       - name: Set up Go
         uses: actions/setup-go@v5
@@ -56,6 +61,8 @@ jobs:
 
   build-debian-trixie:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    permissions:
+      contents: read
     strategy:
       matrix:
         include:
@@ -72,6 +79,7 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
 
       - name: Resolve release tag
         id: reltag
@@ -157,6 +165,8 @@ jobs:
     needs:
       - build-go
       - build-debian-trixie
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
 
     steps:
@@ -165,6 +175,7 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
 
       - name: Resolve release tag
         id: reltag

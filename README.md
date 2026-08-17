@@ -146,19 +146,23 @@ The table below is intentionally conservative and based on current implementatio
 
 | Topic | Status | Notes |
 |:--|:--|:--|
-| CDS/CDNSKEY consumption (RFC 7344 / RFC 8078 family) | Partial | Daemon reads both CDS and CDNSKEY and computes desired DS set; currently enforces strict coherence between the two sets when both are used. |
-| DS publication automation | Implemented | DS updates are sent through provider plugins (`ovh-v1`, `rfc2136`). |
 | DNS dynamic update (RFC 2136) | Implemented | `rfc2136` plugin sends synchronous UPDATE requests to authoritative server. |
 | TSIG authentication (RFC 2845) | Implemented | Supported in `rfc2136` plugin and in Xymon authoritative queries (per-server options). |
 | SIG(0) authentication (RFC 2931) | Not implemented | Explicitly rejected in current `rfc2136` plugin config parsing. |
-| NSEC3 operational guidance (RFC 9276) | Implemented in probe | Xymon probe checks NSEC3PARAM iterations/salt compliance. |
+| CDS/CDNSKEY consumption (RFC 7344 / RFC 8078 family) | Partial | Daemon reads both CDS and CDNSKEY and computes desired DS set; currently enforces strict coherence between the two sets when both are used. |
 | Algorithm policy guidance (RFC 8624 naming) | Implemented in probe | Xymon probe supports allow-list policy for DNSSEC algorithms. |
 | Multi-signer workflows (e.g. RFC 8901 style operations) | Partial / not orchestrated | Probe checks cross-NS consistency and rollover signals, but no dedicated multi-signer orchestration protocol is implemented in daemon. |
+| NSEC3 operational guidance (RFC 9276) | Implemented in probe | Xymon probe checks NSEC3PARAM iterations/salt compliance. |
+| Automatic DNSSEC bootstrapping (RFC 9615) | Not implemented | No authenticated bootstrapping workflow is implemented yet for initial DS provisioning. |
+| Generalized DNS notifications (RFC 9859) | Not implemented | No DSYNC/NOTIFY-based trigger workflow is implemented in daemon or probe. |
+| CDS/CDNSKEY and CSYNC consistency (RFC 9975) | Partial / not compliant yet | Current daemon logic does not yet perform authoritative all-NS consistency checks required by RFC 9975 before acting on delegation updates. |
+| DS publication automation | Implemented | DS updates are sent through provider plugins (`ovh-v1`, `rfc2136`). |
 
 ## Explicit exceptions and current limitations
 
 - DNSSEC removal sentinel (algorithm `0` in CDS/CDNSKEY) is detected but **not executed** by the daemon.
 - The daemon currently requires DNS responses with AD for its recursive lookups (CDS/CDNSKEY/DS path).
+- RFC 9975 all-NS consistency workflow is not fully implemented yet: no mandatory fanout to all authoritative nameservers from parent delegation data before DS action.
 - OVH plugin requires CDNSKEY material (not CDS-only), because provider payload needs DNSKEY fields.
 - RFC2136 plugin supports `none` and `TSIG` authentication modes only; `SIG(0)` is not available.
 - No built-in root-to-leaf DNSSEC validator in daemon; behavior is practical AD-based validation from configured/system resolvers.

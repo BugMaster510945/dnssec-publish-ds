@@ -265,7 +265,7 @@ sub check_rollover {
                 my $age_str = human_duration($age);
                 color_print(
                     $ctx,
-                    _age_to_color($age, $ds_delay, COLOR_TABLE_GYY) , # Status
+                    _age_to_color($age, $ds_delay, COLOR_TABLE_GYR) , # Status
                     _age_to_color($age, $ds_delay, COLOR_TABLE_YYR) , # Line
                     "DNSKEY keytag=%d algo=%d(%s): no matching DS published (rollover for %s)", $kt, $algo_num, $algo_str, $age_str);
             } else {
@@ -281,7 +281,7 @@ sub check_rollover {
                 my $age_str = human_duration($age);
                 color_print(
                     $ctx,
-                    _age_to_color($age, $ds_delay, COLOR_TABLE_GYY) , # Status
+                    _age_to_color($age, $ds_delay, COLOR_TABLE_GYR) , # Status
                     _age_to_color($age, $ds_delay, COLOR_TABLE_YYR) , # Line
                     "DNSKEY keytag=%d algo=%d(%s): no matching DS published (pre-publish or end of rollover for %s)", $kt, $algo_num, $algo_str, $age_str);
             }
