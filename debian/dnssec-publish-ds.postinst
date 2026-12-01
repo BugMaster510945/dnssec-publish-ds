@@ -13,6 +13,15 @@ configure)
 
 	# Create state directory with proper ownership
 	install -d -o dnssec-publish-ds -g dnssec-publish-ds -m 0750 /var/lib/dnssec-publish-ds
+
+	for directory in /etc/dnssec-publish-ds /etc/dnssec-publish-ds/conf.d; do
+		if ! dpkg-statoverride --list "$directory" >/dev/null 2>&1; then
+			dpkg-statoverride --update --add root dnssec-publish-ds 2750 "$directory"
+		fi
+	done
+	if ! dpkg-statoverride --list /etc/dnssec-publish-ds/config.toml >/dev/null 2>&1; then
+		dpkg-statoverride --update --add root dnssec-publish-ds 0640 /etc/dnssec-publish-ds/config.toml
+	fi
 	;;
 esac
 

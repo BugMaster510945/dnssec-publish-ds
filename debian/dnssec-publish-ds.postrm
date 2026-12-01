@@ -3,6 +3,12 @@ set -e
 
 case "$1" in
 purge)
+	for path in /etc/dnssec-publish-ds /etc/dnssec-publish-ds/conf.d /etc/dnssec-publish-ds/config.toml; do
+		if dpkg-statoverride --list "$path" >/dev/null 2>&1; then
+			dpkg-statoverride --remove "$path"
+		fi
+	done
+
 	# Remove state and configuration
 	rm -rf /var/lib/dnssec-publish-ds
 	rm -rf /etc/dnssec-publish-ds
